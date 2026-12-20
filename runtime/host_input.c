@@ -37,8 +37,8 @@
 #include "hle/menuptr.h"
 #include "hle/mousecam.h"
 #include "keymap.h"
-#ifdef MHGU_DUAL_SCREEN
 #include "net/net.h"
+#ifdef MHGU_DUAL_SCREEN
 #include "nvn/vulkan/bottom_hud.h"
 #endif
 #include "mods.h"

@@ -292,7 +292,7 @@ int main(int argc, char **argv) {
         // starts (Android: still there, this thread mustn't wait for a window the app may not have yet)
         void backend_init(void), backend_loading_screen(void), overlay_init_early(void);
         overlay_init_early();  // (its indicator: ImGui's font until Forge's config is read in boot)
-#if !defined(__ANDROID__) && !defined(MHGU_NULL_BACKEND)
+#if !defined(__ANDROID__) && (!defined(MHGU_NULL_BACKEND) || defined(MHGU_GLES_BACKEND))
         backend_init();
 #endif
         backend_loading_screen();

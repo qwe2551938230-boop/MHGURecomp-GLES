@@ -12,7 +12,8 @@
 #define GUEST_BASE 0x1000000000ull   // 64 GB: most Android kernels give a process 512 GB (39-bit addresses), and map
                                      // its libraries and heap near the top of that
 #else
-#define GUEST_BASE 0x10000000000ull  // 1 TB: claimed at startup (runtime/main.c)
+#define GUEST_BASE 0x1000000000ull   // 64 GB: this fork uses the same base on Linux so the H700 game library matches;
+                                     // claimed at startup (runtime/main.c). Rebuild the game library if you change it.
 #endif
 
 typedef struct __attribute__((aligned(16))) Cpu {

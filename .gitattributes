@@ -1,0 +1,2 @@
+*.sh text eol=lf
+runtime/kernel.c -text

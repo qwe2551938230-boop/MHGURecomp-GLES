@@ -79,6 +79,16 @@ int plat_written_pages(uint64_t addr, uint64_t size, uint64_t *pages, int max, u
     if (n >= (ULONG_PTR)max) ResetWriteWatch((void *)(uintptr_t)addr, (SIZE_T)size);  // (more than fit: caller takes all)
     return (int)n;
 }
+int plat_written_pages_multi(const uint64_t *addr, const uint64_t *size, int nranges, uint64_t *pages, int max, uint64_t *page) {
+    int total = 0;
+    for (int i = 0; i < nranges && total < max; i++) {
+        int got = plat_written_pages(addr[i], size[i], pages + total, max - total, page);
+        if (got < 0) return -1;
+        total += got;
+    }
+    return total;
+}
+bool plat_write_watch_fault_epoch(uint64_t *out) { (void)out; return false; }
 const char *plat_write_watch_mode(void) { return g_write_watch ? "GetWriteWatch" : "none"; }
 uint64_t plat_write_watch_faults(void) { return 0; }
 

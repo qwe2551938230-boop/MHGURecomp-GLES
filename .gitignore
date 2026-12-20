@@ -29,6 +29,9 @@ __pycache__/
 /third_party/shaderc/
 /third_party/zstd/
 /dist/
+/deps/*
+!/deps/README.md
+/cache/
 
 # the hub server built in place (server/README.md)
 server/mhgurecomp-hubserver

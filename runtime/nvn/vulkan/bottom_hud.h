@@ -2,7 +2,23 @@
 #pragma once
 #include <stdbool.h>
 #include <stdint.h>
+#if !defined(MHGU_NULL_BACKEND) && !defined(MHGU_GLES_BACKEND)
 #include <vulkan/vulkan.h>
+#endif
+#if defined(MHGU_NULL_BACKEND) || defined(MHGU_GLES_BACKEND)
+typedef void *VkPipeline;
+typedef void *VkPipelineLayout;
+typedef void *VkDescriptorSetLayout;
+typedef void *VkImageView;
+typedef void *VkRenderPass;
+typedef void *VkCommandBuffer;
+typedef void *VkDescriptorSet;
+typedef void *VkBuffer;
+typedef long long VkDeviceSize;
+typedef void *VkSampler;
+typedef unsigned int VkFormat;
+typedef int VkIndexType;
+#endif
 #include "../../config.h"  // (MHGU_DUAL_SCREEN: Android builds)
 
 #ifdef MHGU_DUAL_SCREEN

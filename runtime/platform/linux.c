@@ -605,17 +605,11 @@ static void wt_tick(uint64_t now) {
 }
 
 // plat_written_pages the mprotect way: what GetWriteWatch would report, in 4 KB pages, and what it reports armed.
-static int written_mprotect(uint64_t addr, uint64_t size, uint64_t *pages, int max, uint64_t *page) {
-    if (addr < g_lo || addr > g_hi || size > g_hi - addr || max <= 0) return -1;
-    *page = PLAT_PAGE;
-    pthread_mutex_lock(&wt_qlock);
-    uint64_t now = plat_now_ns();
-    wt_tick(now);
+static int written_mprotect_locked(uint64_t addr, uint64_t size, uint64_t *pages, int max, uint64_t *page, uint64_t now) {
     uint64_t lo = addr & ~(PLAT_PAGE - 1), hi = (addr + size + PLAT_PAGE - 1) & ~(PLAT_PAGE - 1);
     int n = 0;
     if (!size || atomic_load(&g_wt_dead)) {  // (the tracking ended: all of it written)
         for (uint64_t p = lo; p < hi && n < max; p += PLAT_PAGE) pages[n++] = p;
-        pthread_mutex_unlock(&wt_qlock);
         return n;
     }
     atomic_fetch_add_explicit(&wt_n_query, 1, memory_order_relaxed);
@@ -679,6 +673,16 @@ static int written_mprotect(uint64_t addr, uint64_t size, uint64_t *pages, int m
         rt_log("[plat] write tracking: budget of %d read-only runs (vm.max_map_count) reached: more blocks are "
                         "armed only as others are written or go idle\n", wt_max_runs);
     }
+    return n;
+}
+
+static int written_mprotect(uint64_t addr, uint64_t size, uint64_t *pages, int max, uint64_t *page) {
+    if (addr < g_lo || addr > g_hi || size > g_hi - addr || max <= 0) return -1;
+    *page = PLAT_PAGE;
+    pthread_mutex_lock(&wt_qlock);
+    uint64_t now = plat_now_ns();
+    wt_tick(now);
+    int n = written_mprotect_locked(addr, size, pages, max, page, now);
     pthread_mutex_unlock(&wt_qlock);
     return n;
 }
@@ -812,6 +816,10 @@ const char *plat_write_watch_mode(void) {
     return "none";
 }
 
+bool plat_write_watch_fault_epoch(uint64_t *out) {
+    if (atomic_load(&g_wt) > 0) { if (out) *out = atomic_load(&wt_faults_total); return true; }
+    return false;
+}
 uint64_t plat_write_watch_faults(void) {
     if (atomic_load(&g_wt) > 0) return atomic_load(&wt_faults_total);
 #ifdef HAVE_UFFD_WP
@@ -868,6 +876,33 @@ int plat_protect(uint64_t addr, uint64_t size, int prot) {
 }
 
 // ---- time
+int plat_written_pages_multi(const uint64_t *addr, const uint64_t *size, int nranges, uint64_t *pages, int max, uint64_t *page) {
+    if (!addr || !size || nranges <= 0 || !pages || max <= 0 || !page) return -1;
+    *page = PLAT_PAGE;
+    if (atomic_load(&g_wt) > 0) {
+        for (int i = 0; i < nranges; i++)
+            if (addr[i] < g_lo || addr[i] > g_hi || size[i] > g_hi - addr[i]) return -1;
+        pthread_mutex_lock(&wt_qlock);
+        uint64_t now = plat_now_ns();
+        wt_tick(now);
+        int total = 0;
+        for (int i = 0; i < nranges && total < max; i++) {
+            int got = written_mprotect_locked(addr[i], size[i], pages + total, max - total, page, now);
+            if (got < 0) { total = -1; break; }
+            total += got;
+        }
+        pthread_mutex_unlock(&wt_qlock);
+        return total;
+    }
+    int total = 0;
+    for (int i = 0; i < nranges && total < max; i++) {
+        int got = plat_written_pages(addr[i], size[i], pages + total, max - total, page);
+        if (got < 0) return -1;
+        total += got;
+    }
+    return total;
+}
+
 uint64_t plat_now_ns(void) {
     struct timespec ts;
     clock_gettime(CLOCK_MONOTONIC, &ts);

@@ -5,7 +5,9 @@
 #include <stdint.h>
 
 #include <SDL3/SDL.h>
+#if !defined(MHGU_NULL_BACKEND) && !defined(MHGU_GLES_BACKEND)
 #include <vulkan/vulkan.h>
+#endif
 
 #ifdef __cplusplus
 extern "C" {
@@ -46,6 +48,7 @@ void overlay_pad(const OverlayPad *p);
 void overlay_frame(void *cpu);
 
 // Render thread, inside the window image's render pass (runtime/nvn/vulkan/device.c, under the Vulkan lock).
+#if !defined(MHGU_NULL_BACKEND) && !defined(MHGU_GLES_BACKEND)
 typedef struct {
     VkInstance inst;
     VkPhysicalDevice phys;
@@ -56,6 +59,20 @@ typedef struct {
     VkRenderPass pass;
     uint32_t width, height;
 } OverlayTarget;
+#else
+typedef struct { void *inst, *phys, *dev; uint32_t qfam; void *queue, *cache, *pass; uint32_t width, height; } OverlayTarget;
+typedef void *VkCommandBuffer;
+typedef void *VkImageView;
+typedef void *VkDescriptorSet;
+typedef void *VkRenderPass;
+typedef void *VkInstance;
+typedef void *VkPhysicalDevice;
+typedef void *VkDevice;
+typedef void *VkQueue;
+typedef void *VkPipelineCache;
+typedef int VkResult;
+#define VK_NULL_HANDLE 0
+#endif
 void overlay_draw(VkCommandBuffer cb, const OverlayTarget *t);
 // Before the game's first frame (device.c's loading screen thread, under the Vulkan lock, inside the window image's
 // render pass): the loading indicator alone, on the black window.

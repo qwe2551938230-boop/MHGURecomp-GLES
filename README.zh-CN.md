@@ -2,6 +2,11 @@
 
 <p align="center"><a href="README.md">English</a> · <a href="README.es.md">Español</a> · <b>简体中文</b> · <a href="README.ko.md">한국어</a></p>
 
+> **Fork 说明 —— 实验性 OpenGL ES 后端（全志 H700 / Linux）：**
+> 本分支为没有可用 Vulkan 驱动的低端 Linux 掌机加入了 GLES 3.1 后端，基于上游 `0.22.4`，仍在开发中，不包含任何游戏文件。
+> 架构、H700 性能实测、构建方法和已知限制见 **[docs/GLES_BACKEND.zh-CN.md](docs/GLES_BACKEND.zh-CN.md)**（中文）或
+> **[docs/GLES_BACKEND.md](docs/GLES_BACKEND.md)**（English）。
+
 <p align="center">
   <a href="https://github.com/morerokk/MHGURecomp/releases/latest"><img src="https://img.shields.io/github/v/release/morerokk/MHGURecomp?style=flat-square&label=%E7%89%88%E6%9C%AC&labelColor=1d1e22&color=c58a2e" alt="最新版本"></a>
   <a href="https://github.com/morerokk/MHGURecomp/releases"><img src="https://img.shields.io/github/downloads/morerokk/MHGURecomp/total?style=flat-square&label=%E4%B8%8B%E8%BD%BD%E9%87%8F&labelColor=1d1e22&color=c58a2e" alt="所有版本的下载量"></a>

@@ -32,6 +32,11 @@ int plat_protect(uint64_t host_addr, uint64_t size, int prot);
 // tracking granularity. -1: no write tracking.
 // Is host addr in committed, readable memory? *end = where that region (committed or not) ends. (Debug scans.)
 bool plat_committed(uint64_t addr, uint64_t *end);int plat_written_pages(uint64_t addr, uint64_t size, uint64_t *pages, int max, uint64_t *page);
+// Same, for several host ranges in one call (one tracking lock/tick on the mprotect path; pages returned once each).
+int plat_written_pages_multi(const uint64_t *addr, const uint64_t *size, int nranges, uint64_t *pages, int max, uint64_t *page);
+// Cheap global write-fault epoch (true if tracking increments it on every write to a tracked page): lets a caller
+// skip page queries while the epoch is unchanged and its pages were validated recently (armed & clean).
+bool plat_write_watch_fault_epoch(uint64_t *out);
 // How plat_written_pages tracks, for the log ("GetWriteWatch", "userfaultfd async", ...), and how many write faults
 // its tracking has taken so far (0 where the OS counts them itself).
 const char *plat_write_watch_mode(void);

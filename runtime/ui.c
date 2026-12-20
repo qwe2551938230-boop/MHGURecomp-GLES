@@ -425,7 +425,9 @@ void ui_init(void) {
     SDL_SetHint(SDL_HINT_ORIENTATIONS, "LandscapeLeft LandscapeRight");
 #endif
     SDL_WindowFlags flags = SDL_WINDOW_RESIZABLE | SDL_WINDOW_HIGH_PIXEL_DENSITY;
-#ifndef MHGU_NULL_BACKEND
+#if defined(MHGU_GLES_BACKEND)
+    flags |= SDL_WINDOW_OPENGL;  // (SDL makes the wl_egl_window for it: the GLES backend builds its context on it)
+#elif !defined(MHGU_NULL_BACKEND)
     flags |= SDL_WINDOW_VULKAN;
 #endif
     if (getenv("MHGU_HIDDEN")) flags |= SDL_WINDOW_HIDDEN;
@@ -445,6 +447,12 @@ void ui_init(void) {
             win_x, win_y);
         place_gone = true, win_max = false;
     }
+#endif
+#ifdef MHGU_GLES_BACKEND
+    // (the EGL config is picked when the window is made: ask for the ES context before it, not after)
+    SDL_GL_SetAttribute(SDL_GL_CONTEXT_PROFILE_MASK, SDL_GL_CONTEXT_PROFILE_ES);
+    SDL_GL_SetAttribute(SDL_GL_CONTEXT_MAJOR_VERSION, 3);
+    SDL_GL_SetAttribute(SDL_GL_CONTEXT_MINOR_VERSION, 1);  // (3.1: the G31's ES ceiling - 3.2 asks for EGL_BAD_MATCH)
 #endif
     SDL_SetStringProperty(props, SDL_PROP_WINDOW_CREATE_TITLE_STRING, "Monster Hunter Generations Ultimate");
     SDL_SetNumberProperty(props, SDL_PROP_WINDOW_CREATE_WIDTH_NUMBER, win_w);

@@ -2,6 +2,12 @@
 
 <p align="center"><b>English</b> · <a href="README.es.md">Español</a> · <a href="README.zh-CN.md">简体中文</a> · <a href="README.ko.md">한국어</a></p>
 
+> **Fork notice — experimental OpenGL ES backend (Allwinner H700 / Linux):**
+> This fork adds a GLES 3.1 backend for low-end Linux handhelds without working Vulkan. It is work in progress,
+> contains no game files, and is based on upstream tag `0.22.4`. See **[docs/GLES_BACKEND.md](docs/GLES_BACKEND.md)**
+> (English) or **[docs/GLES_BACKEND.zh-CN.md](docs/GLES_BACKEND.zh-CN.md)** (简体中文) for architecture, H700
+> performance data, build instructions and known limitations.
+
 <p align="center">
   <a href="https://github.com/morerokk/MHGURecomp/releases/latest"><img src="https://img.shields.io/github/v/release/morerokk/MHGURecomp?style=flat-square&label=release&labelColor=1d1e22&color=c58a2e" alt="Latest release"></a>
   <a href="https://github.com/morerokk/MHGURecomp/releases"><img src="https://img.shields.io/github/downloads/morerokk/MHGURecomp/total?style=flat-square&label=downloads&labelColor=1d1e22&color=c58a2e" alt="Downloads of all releases"></a>
